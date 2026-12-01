@@ -12,6 +12,14 @@ Mosconi Aerospace 8to12 (8 wejść → 12 wyjść).
   zwrotnice HP/LP (Butterworth, Linkwitz-Riley, Bessel; 6–48 dB/okt)
 - **Presety** – zapis/odczyt/usuwanie lokalnych presetów (JSON), sloty pamięci DSP (eksperymentalne)
 
+## ⚠️ Zapis do prawdziwego DSP jest zablokowany
+
+`SafetyConfig.LIVE_DSP_WRITES_ENABLED = false`: aplikacja nie wysyła żadnych ramek do prawdziwego
+urządzenia przez Bluetooth (tylko tryb demo i edycja lokalna). Flagę wolno zmienić dopiero po
+zaimplementowaniu potwierdzonego protokołu zapisu (ramka dla FW 5.20, ACK/NACK, odczyt zwrotny,
+kopia zapasowa i rollback). Rozpoznany protokół odczytu jest opisany w repozytorium
+`mosconi-aerospace-android`.
+
 ## ⚠️ Protokół urządzenia
 
 Protokół komunikacyjny Mosconi 8to12 **nie jest publicznie udokumentowany**. Aplikacja zawiera

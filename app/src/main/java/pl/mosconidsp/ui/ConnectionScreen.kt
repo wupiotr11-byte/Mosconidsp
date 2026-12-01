@@ -71,6 +71,7 @@ fun ConnectionScreen(vm: DspViewModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = vm::disconnect) { Text("Rozłącz") }
                 Button(onClick = vm::pushAll, enabled = link is LinkState.Connected) {
+                    // Do prawdziwego DSP zapis jest zablokowany (SafetyConfig); działa tylko w demo.
                     Text("Wyślij całość do DSP")
                 }
             }
@@ -109,9 +110,11 @@ fun ConnectionScreen(vm: DspViewModel) {
 
         SectionCard("Uwaga o protokole") {
             Text(
-                "Protokół Mosconi 8to12 nie jest publiczny. Aplikacja używa tymczasowego formatu " +
-                    "ramek (PlaceholderProtocol). Do sterowania prawdziwym DSP trzeba podmienić " +
-                    "go na właściwy protokół – patrz README. Dziennik poniżej pokazuje ramki TX/RX.",
+                "ZAPIS DO PRAWDZIWEGO DSP JEST ZABLOKOWANY. Protokół Mosconi 8to12 nie jest " +
+                    "potwierdzony, a aplikacja używa tymczasowych, wymyślonych ramek " +
+                    "(PlaceholderProtocol), które mogłyby zepsuć ustawienia urządzenia. Zmiany " +
+                    "działają tylko lokalnie i w trybie demo. Dziennik poniżej pokazuje, kiedy " +
+                    "wysyłanie zostało zablokowane.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }

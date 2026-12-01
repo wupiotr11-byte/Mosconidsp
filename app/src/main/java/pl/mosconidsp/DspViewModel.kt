@@ -130,6 +130,12 @@ class DspViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun transmit(frames: List<ByteArray>) {
         if (link.value !is LinkState.Connected) return
         val t = active.value
+        // BEZPIECZEŃSTWO: do prawdziwego DSP nie wysyłamy nic, dopóki protokół zapisu nie jest
+        // potwierdzony (patrz SafetyConfig). Ramki PlaceholderProtocol są wymyślone.
+        if (t === spp && !SafetyConfig.LIVE_DSP_WRITES_ENABLED) {
+            addLog("TX ZABLOKOWANE", ByteArray(0))
+            return
+        }
         for (f in frames) {
             t.send(f)
             addLog("TX", f)
