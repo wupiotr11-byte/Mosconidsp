@@ -80,7 +80,14 @@ class SppTransport(private val context: Context) : DspTransport {
         }
     }
 
+    // BEZPIECZEŃSTWO: zapis do prawdziwego DSP przechodzi przez WriteGuard (patrz SafetyConfig).
+    private val guard = WriteGuard(pl.mosconidsp.SafetyConfig.LIVE_DSP_WRITES_ENABLED)
+
     override suspend fun send(data: ByteArray) {
+        guard.send(data) { writeRaw(it) }
+    }
+
+    private suspend fun writeRaw(data: ByteArray) {
         sendLock.withLock {
             withContext(Dispatchers.IO) {
                 try {
