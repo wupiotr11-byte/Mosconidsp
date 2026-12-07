@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'ai/**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -33,8 +33,37 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Unit tests (blokada zapisu do DSP)
-        run: gradle testDebugUnitTest --stacktrace
+      - name: Stały klucz podpisu (z sekretów repozytorium)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mosconi.jks"
+            echo "MOSCONI_KEYSTORE=$RUNNER_TEMP/mosconi.jks" >> "$GITHUB_ENV"
+            echo "MOSCONI_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::Brak sekretów z kluczem, nie publikuję wydania z losowym podpisem."
+            exit 1
+          else
+            echo "::warning::Brak stałego klucza, APK ma tymczasowy podpis."
+          fi
+
+      - name: Testy (blokada zapisu do DSP) i zrzuty ekranów
+        run: gradle testDebugUnitTest -Proborazzi.test.record=true --stacktrace
+
+      - name: Zrzuty ekranów do pobrania
+        uses: actions/upload-artifact@v4
+        with:
+          name: zrzuty-ekranow
+          path: app/build/outputs/roborazzi/*.png
+          if-no-files-found: error
+
+      - name: detekt (tylko raport, nie blokuje budowania)
+        continue-on-error: true
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/detekt.jar" https://github.com/detekt/detekt/releases/download/v1.23.7/detekt-cli-1.23.7-all.jar
+          java -jar "$RUNNER_TEMP/detekt.jar" --input app/src --build-upon-default-config
 
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace

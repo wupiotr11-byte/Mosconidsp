@@ -22,6 +22,14 @@ Opis funkcji i struktury: `README.md`.
 - `gradle testDebugUnitTest` i `gradle assembleDebug` (JDK 17, Gradle 8.10.2).
 - GitHub Actions (`build-apk.yml`) buduje APK dla pull requestów, `main`/`master` i tagów `v*`.
 
+## Narzędzia i podpis
+- Testy zapisują zrzuty ekranów (Roborazzi); w Actions to artefakt `zrzuty-ekranow`. Obejrzyj je po zmianach UI.
+- detekt w Actions pokazuje uwagi do kodu w logu i nie blokuje budowania.
+- Wzorce Compose: https://github.com/android/compose-samples
+- Instrukcje Google dla zadań na Androidzie: https://github.com/android/skills
+- Klucz podpisu i hasła tylko w sekretach GitHuba i na telefonie właściciela. Nigdy w repo ani w czacie.
+- Wydanie (tag `v*`) instaluje się przez Obtainium.
+
 ## Współpraca
 - Pracuj na osobnej gałęzi i otwieraj pull request. Nie wypychaj prosto na `main`.
 - W opisie PR napisz, co zmieniono, co przetestowano, a czego nie.
