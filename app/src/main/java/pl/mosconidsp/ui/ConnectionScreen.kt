@@ -37,8 +37,12 @@ import pl.mosconidsp.bt.LinkState
 
 private fun hasBtPermission(ctx: Context): Boolean =
     Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-        ContextCompat.checkSelfPermission(ctx, Manifest.permission.BLUETOOTH_CONNECT) ==
-        PackageManager.PERMISSION_GRANTED
+        (
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.BLUETOOTH_CONNECT) ==
+                PackageManager.PERMISSION_GRANTED &&
+                ContextCompat.checkSelfPermission(ctx, Manifest.permission.BLUETOOTH_SCAN) ==
+                PackageManager.PERMISSION_GRANTED
+        )
 
 @Composable
 fun ConnectionScreen(vm: DspViewModel) {
@@ -48,8 +52,10 @@ fun ConnectionScreen(vm: DspViewModel) {
 
     var granted by remember { mutableStateOf(hasBtPermission(ctx)) }
     var devices by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        granted = it
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        granted = hasBtPermission(ctx)
     }
     LaunchedEffect(granted) {
         devices = if (granted) vm.bondedDevices() else emptyList()
@@ -83,7 +89,16 @@ fun ConnectionScreen(vm: DspViewModel) {
                 style = MaterialTheme.typography.bodySmall,
             )
             if (!granted) {
-                Button(onClick = { launcher.launch(Manifest.permission.BLUETOOTH_CONNECT) }) {
+                Button(
+                    onClick = {
+                        launcher.launch(
+                            arrayOf(
+                                Manifest.permission.BLUETOOTH_CONNECT,
+                                Manifest.permission.BLUETOOTH_SCAN,
+                            ),
+                        )
+                    },
+                ) {
                     Text("Zezwól na Bluetooth")
                 }
             } else {
