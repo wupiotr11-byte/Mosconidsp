@@ -25,7 +25,7 @@ android {
         targetSdk = 35
         // Rośnie z każdym budowaniem na GitHubie, żeby Android przyjął aktualizację.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
-        versionName = System.getenv("GITHUB_REF_NAME")?.takeIf { it.startsWith("v") }?.removePrefix("v") ?: "0.1.0"
+        versionName = System.getenv("GITHUB_REF_NAME")?.takeIf { it.startsWith("v") }?.removePrefix("v") ?: "0.2.1"
     }
 
     signingConfigs {
